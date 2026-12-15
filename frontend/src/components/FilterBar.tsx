@@ -15,7 +15,6 @@ interface FilterBarProps {
     all: number;
     in_stock: number;
     out_of_stock: number;
-    watching: number;
   };
   onReset: () => void;
   hasActiveFilters: boolean;
@@ -119,7 +118,6 @@ export const FilterBar: React.FC<FilterBarProps> = React.memo(
                 { id: "all", label: "All", count: counts.all },
                 { id: "in_stock", label: "🟢 In Stock", count: counts.in_stock },
                 { id: "out_of_stock", label: "🔴 Out of Stock", count: counts.out_of_stock },
-                { id: "watching", label: "★ Watching", count: counts.watching },
               ] as const
             ).map((item) => {
               const active = stockFilter === item.id;
@@ -127,7 +125,6 @@ export const FilterBar: React.FC<FilterBarProps> = React.memo(
               if (active) {
                 if (item.id === "in_stock") activeBg = "#065f46";
                 else if (item.id === "out_of_stock") activeBg = "#991b1b";
-                else if (item.id === "watching") activeBg = "#1e40af";
                 else activeBg = "#2563eb";
               }
 
@@ -184,9 +181,8 @@ export const FilterBar: React.FC<FilterBarProps> = React.memo(
                 cursor: "pointer",
               }}
             >
-              <option value="all">All Stores</option>
-              <option value="hmtwatches.in">hmtwatches.in</option>
-              <option value="hmtwatches.store">hmtwatches.store</option>
+              <option value="all">All Storefronts</option>
+              <option value="hmtwatches.in">HMTWatches.in</option>
             </select>
 
             {/* Collection Select */}

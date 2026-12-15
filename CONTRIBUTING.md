@@ -1,63 +1,42 @@
 # Contributing
 
-Thank you for your interest in contributing to the Product Availability Monitoring Platform!
-
 ## Development setup
 
-1. **Prerequisites:** Python 3.12+
+1. **Prerequisites:** Node.js 20+ and a Cloudflare account (for deploys).
 
-2. **Clone and install:**
+2. **Worker (cron monitor + API):**
    ```bash
-   git clone https://github.com/YOUR_ORG/product-availability-monitor.git
-   cd product-availability-monitor
-   python3.12 -m venv .venv
-   source .venv/bin/activate
-   pip install -r requirements.txt
+   cd cloudflare
+   npm ci
+   npm test            # Vitest: parser (against captured live markup), change detection, recipients, watchdog
+   npx tsc --noEmit
+   npx wrangler dev    # local run
    ```
 
-3. **Configure environment:**
+3. **Frontend (dashboard):**
    ```bash
-   cp .env.example .env
-   # Edit .env — at minimum set JWT_SECRET to a random string for local dev
+   cd frontend
+   npm ci
+   npm run build       # output in frontend/dist, served by the Worker
    ```
 
-4. **Run the API locally:**
-   ```bash
-   uvicorn main:app --reload --host 0.0.0.0 --port 8000
-   ```
+4. **Deploy:** `cd cloudflare && npx wrangler deploy` (build the frontend first if it changed).
 
-5. **Run tests:**
-   ```bash
-   pytest -v
-   ```
-
-Tests use in-memory SQLite and do not require Postgres, Resend, or network access for the adapter parsing tests (offline HTML fixture).
+Secrets are Cloudflare Worker secrets (`npx wrangler secret put <NAME>`); see `docs/cloudflare-production.md`.
 
 ## Branch and pull request conventions
 
-- Branch from `main` using descriptive names: `feature/titan-adapter`, `fix/email-verify-expiry`, etc.
+- Branch from `main` using descriptive names: `fix/hmt-markup-change`, etc.
 - Keep PRs focused — one logical change per PR when possible.
-- Include tests for new behavior where applicable.
-- Ensure `pytest` passes before opening a PR.
-- Describe what changed and why in the PR body.
+- Include tests for new behavior; `npm test` must pass.
 
 ## Code style
 
-- Match existing patterns in the codebase (type hints, Pydantic models, SQLAlchemy 2.0 style).
-- Keep changes minimal and scoped — avoid unrelated refactors in the same PR.
+- Match existing patterns in the codebase.
 - No secrets in code, tests, or committed config files.
 
-## Site adapters — especially welcome!
+## When hmtwatches.in changes its markup
 
-Adding support for new e-commerce sites is one of the highest-value contributions. To add a site:
-
-1. Create `adapters/your_site.py` implementing `SiteAdapter` from `adapters/base.py`.
-2. Implement `site_name`, `fetch_product()`, and (for testability) `parse_html()`.
-3. Register the adapter in `adapters/registry.py` keyed by domain.
-4. Add a test fixture HTML file under `fixtures/` and parsing tests in `tests/`.
-
-Use `adapters/hmt.py` as the reference implementation.
-
-## Questions
-
-Open a GitHub Discussion or issue for design questions before large changes. For security issues, see [SECURITY.md](SECURITY.md) — do not file public issues for vulnerabilities.
+1. Capture a fresh catalog response and replace `cloudflare/tests/fixtures/filter_products_live.json` (keep a few cards).
+2. Update `cloudflare/src/sources/hmt_in.ts` until `tests/live_markup.test.ts` passes.
+3. Deploy and confirm `/health` shows `healthy` with `listed_on_site` > 0.

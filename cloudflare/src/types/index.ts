@@ -2,10 +2,12 @@ export interface Env {
   DB: D1Database;
   ASSETS?: Fetcher;
   RESEND_API_KEY?: string;
-  RESEND_TO_EMAIL?: string;
   RESEND_FROM_EMAIL?: string;
-  NTFY_TOPIC?: string;
+  RESEND_TO_EMAIL?: string; // Legacy fallback
+  NTFY_TOPIC?: string; // Legacy fallback
   NTFY_SERVER_URL?: string;
+  // JSON {"recipient@example.com": "re_..."}: recipients who supply their own Resend key get mail sent with it.
+  RESEND_RECIPIENT_KEYS?: string;
 }
 
 export interface DiscoveredProduct {
@@ -18,6 +20,9 @@ export interface DiscoveredProduct {
   image_url?: string | null;
   price?: number | null;
   in_stock: boolean;
+  // false when neither the listing card nor product_view gave a trustworthy stock signal;
+  // the pipeline then keeps the previously stored stock state instead of guessing.
+  stock_known?: boolean;
 }
 
 export interface ProductSnapshot {
@@ -29,6 +34,7 @@ export interface ProductSnapshot {
 }
 
 export type ChangeType =
+  | "new_product"
   | "new_model"
   | "price_change"
   | "back_in_stock"
@@ -68,6 +74,8 @@ export interface CatalogProductRow {
   in_stock: number;
   last_seen: string;
   created_at: string;
+  source_product_id?: string | null;
+  restock_count?: number;
 }
 
 export interface SnapshotRow {
@@ -98,13 +106,51 @@ export interface NotificationLogRow {
   channel_type: string;
   destination: string | null;
   sent_at: string;
+  status?: string;
+  provider_id?: string | null;
+  error?: string | null;
 }
 
-export interface WatchlistItemRow {
+export interface NotificationRecipientRow {
   id: number;
-  user_id: number;
-  catalog_product_id: number;
+  name: string;
+  email: string | null;
+  ntfy_topic: string | null;
+  email_enabled: number;
+  ntfy_enabled: number;
+  active: number;
   created_at: string;
+  updated_at: string;
+}
+
+export interface NotificationRecipientPreferenceRow {
+  recipient_id: number;
+  mode: "all" | "selected";
+}
+
+export interface NotificationRecipientProductRow {
+  recipient_id: number;
+  catalog_product_id: number;
+}
+
+export interface FullRecipient {
+  id: number;
+  name: string;
+  email: string | null;
+  ntfy_topic: string | null;
+  email_enabled: boolean;
+  ntfy_enabled: boolean;
+  active: boolean;
+  mode: "all" | "selected";
+  selected_product_ids: number[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SystemStateRow {
+  key: string;
+  value: string;
+  updated_at: string;
 }
 
 export interface PipelineStats {
@@ -120,3 +166,4 @@ export interface PipelineStats {
     d1_writes_count: number;
   };
 }
+

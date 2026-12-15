@@ -26,7 +26,7 @@ export const Dashboard: React.FC<DashboardProps> = React.memo(({ stats }) => {
         }}
       >
         <div style={{ fontSize: "12px", fontWeight: 600, color: "#9ca3af", textTransform: "uppercase" }}>
-          Total Watches
+          Monitored Watches
         </div>
         <div style={{ fontSize: "24px", fontWeight: 800, color: "white", marginTop: "4px" }}>
           {stats.total_watches}
@@ -67,7 +67,24 @@ export const Dashboard: React.FC<DashboardProps> = React.memo(({ stats }) => {
         </div>
       </div>
 
-      {/* Watching */}
+      {/* Currently Unknown / Unverified */}
+      <div
+        style={{
+          background: "rgba(156, 163, 175, 0.08)",
+          border: "1px solid rgba(156, 163, 175, 0.3)",
+          borderRadius: "10px",
+          padding: "14px",
+        }}
+      >
+        <div style={{ fontSize: "12px", fontWeight: 600, color: "#9ca3af", textTransform: "uppercase" }}>
+          Unknown
+        </div>
+        <div style={{ fontSize: "24px", fontWeight: 800, color: "#9ca3af", marginTop: "4px" }}>
+          {stats.unknown_count || 0}
+        </div>
+      </div>
+
+      {/* Active Recipients */}
       <div
         style={{
           background: "rgba(59, 130, 246, 0.08)",
@@ -77,10 +94,10 @@ export const Dashboard: React.FC<DashboardProps> = React.memo(({ stats }) => {
         }}
       >
         <div style={{ fontSize: "12px", fontWeight: 600, color: "#3b82f6", textTransform: "uppercase" }}>
-          Watching
+          Recipients
         </div>
         <div style={{ fontSize: "24px", fontWeight: 800, color: "#3b82f6", marginTop: "4px" }}>
-          {stats.watching}
+          {stats.active_recipients}
         </div>
       </div>
 
@@ -130,8 +147,15 @@ export const Dashboard: React.FC<DashboardProps> = React.memo(({ stats }) => {
         <div style={{ fontSize: "12px", fontWeight: 600, color: "#9ca3af", textTransform: "uppercase" }}>
           Next Poll
         </div>
-        <div style={{ fontSize: "15px", fontWeight: 700, color: "#60a5fa", marginTop: "8px" }}>
-          {formatCountdown(stats.next_poll_seconds)}
+        <div
+          style={{
+            fontSize: "15px",
+            fontWeight: 700,
+            color: stats.quota_exceeded ? "#f59e0b" : "#60a5fa",
+            marginTop: "8px",
+          }}
+        >
+          {stats.quota_exceeded ? "Paused (00:00 UTC)" : formatCountdown(stats.next_poll_seconds)}
         </div>
       </div>
     </div>

@@ -6,10 +6,17 @@ interface NavbarProps {
   nextPollSeconds: number;
   isRefreshing: boolean;
   onRefresh: () => void;
+  systemStatus?: string;
+  quotaExceeded?: boolean;
 }
 
 export const Navbar: React.FC<NavbarProps> = React.memo(
-  ({ lastPoll, nextPollSeconds, isRefreshing, onRefresh }) => {
+  ({ lastPoll, nextPollSeconds, isRefreshing, onRefresh, systemStatus, quotaExceeded }) => {
+    const isQuotaDegraded = quotaExceeded || systemStatus === "degraded_d1_quota_exceeded";
+    const isStale = systemStatus === "degraded_poll_stale";
+
+    const badgeColor = isQuotaDegraded ? "#f59e0b" : isStale ? "#eab308" : "#10b981";
+    const badgeLabel = isQuotaDegraded ? "D1 Quota Paused" : isStale ? "Polling Stale" : "Monitoring";
     return (
       <header
         style={{
@@ -48,7 +55,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
           <div
             style={{
               background: "#1f2937",
-              border: "1px solid #374151",
+              border: `1px solid ${isQuotaDegraded ? "rgba(245, 158, 11, 0.4)" : "#374151"}`,
               borderRadius: "10px",
               padding: "8px 14px",
               display: "flex",
@@ -63,13 +70,13 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                   width: "8px",
                   height: "8px",
                   borderRadius: "50%",
-                  background: "#10b981",
-                  boxShadow: "0 0 10px #10b981",
+                  background: badgeColor,
+                  boxShadow: `0 0 10px ${badgeColor}`,
                   display: "inline-block",
                   animation: "pulseGlow 2s infinite",
                 }}
               />
-              <span style={{ fontWeight: 700, color: "#10b981" }}>Monitoring</span>
+              <span style={{ fontWeight: 700, color: badgeColor }}>{badgeLabel}</span>
             </div>
 
             <div style={{ width: "1px", height: "16px", background: "#374151" }} />
@@ -83,7 +90,9 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
 
             <div style={{ color: "#9ca3af" }}>
               Next poll:{" "}
-              <strong style={{ color: "#3b82f6" }}>{formatCountdown(nextPollSeconds)}</strong>
+              <strong style={{ color: isQuotaDegraded ? "#f59e0b" : "#3b82f6" }}>
+                {isQuotaDegraded ? "00:00 UTC" : formatCountdown(nextPollSeconds)}
+              </strong>
             </div>
           </div>
 

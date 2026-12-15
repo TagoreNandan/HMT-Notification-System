@@ -2,16 +2,17 @@ import { Env, NotificationEvent } from "../types";
 
 export async function sendNtfyNotification(
   env: Env,
-  event: NotificationEvent
+  event: NotificationEvent,
+  topic: string
 ): Promise<boolean> {
-  if (!env.NTFY_TOPIC) {
-    console.log("ntfy notification skipped: NTFY_TOPIC secret not set");
+  if (!topic) {
+    console.log("ntfy notification skipped: No topic provided");
     return false;
   }
 
   const serverUrl = (env.NTFY_SERVER_URL || "https://ntfy.sh").replace(/\/$/, "");
-  const topic = env.NTFY_TOPIC.replace(/^\//, "");
-  const targetUrl = `${serverUrl}/${topic}`;
+  const cleanTopic = topic.replace(/^\//, "");
+  const targetUrl = `${serverUrl}/${cleanTopic}`;
 
   const title = formatNtfyTitle(event);
   const body = formatNtfyBody(event);
@@ -32,7 +33,7 @@ export async function sendNtfyNotification(
       });
 
       if (res.ok) {
-        console.log(`ntfy notification sent successfully to topic ${topic} for event ${event.event_id}`);
+        console.log(`ntfy notification sent successfully to topic ${cleanTopic} for event ${event.event_id}`);
         return true;
       }
 
@@ -43,7 +44,7 @@ export async function sendNtfyNotification(
       }
 
       const errBody = await res.text();
-      console.error(`ntfy request failed with status ${res.status}: ${errBody}`);
+      console.error(`ntfy request failed for topic ${cleanTopic} with status ${res.status}: ${errBody}`);
       return false;
     } catch (err) {
       console.warn(`ntfy attempt ${attempt} encountered error:`, err);

@@ -3,7 +3,7 @@ import { createNotificationEvent, detectChanges } from "../src/polling/change_de
 import { ProductSnapshot } from "../src/types";
 
 describe("Change Detection Logic", () => {
-  it("detects NEW_MODEL when previous snapshot is null", () => {
+  it("detects NEW_PRODUCT when previous snapshot is null", () => {
     const current: ProductSnapshot = {
       url: "https://hmtwatches.in/product_overview?id=123",
       title: "HMT Kohinoor Blue",
@@ -14,7 +14,7 @@ describe("Change Detection Logic", () => {
 
     const changes = detectChanges(null, current);
     expect(changes).toHaveLength(1);
-    expect(changes[0].change_type).toBe("new_model");
+    expect(changes[0].change_type).toBe("new_product");
     expect(changes[0].new_value).toBe("HMT Kohinoor Blue");
   });
 

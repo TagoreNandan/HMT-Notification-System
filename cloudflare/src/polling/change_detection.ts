@@ -11,9 +11,9 @@ export function detectChanges(
   if (previous === null) {
     return [
       {
-        change_type: "new_model",
+        change_type: "new_product",
         new_value: current.title,
-        details: { reason: "new_model" },
+        details: { reason: "initial_discovery" },
       },
     ];
   }
@@ -22,7 +22,7 @@ export function detectChanges(
 
   const prevPrice = previous.price;
   const currPrice = current.price;
-  if (prevPrice !== currPrice) {
+  if (prevPrice !== currPrice && prevPrice !== null && currPrice !== null) {
     changes.push({
       change_type: "price_change",
       old_value: prevPrice !== null ? String(prevPrice) : null,
@@ -65,11 +65,19 @@ export function createNotificationEvent(
   occurredAtIso?: string,
   imageUrl?: string | null,
   collection?: string | null,
-  snapshotId?: number | null
+  snapshotId?: number | null,
+  restockCount?: number
 ): NotificationEvent {
   const nowIso = occurredAtIso || new Date().toISOString();
-  const snapPart = snapshotId !== null && snapshotId !== undefined ? `_snap_${snapshotId}` : "";
-  const eventId = `evt_p${productId}${snapPart}_${change.change_type}`;
+  let eventId: string;
+  if (change.change_type === "new_product" || change.change_type === "new_model") {
+    eventId = `evt_p${productId}_${change.change_type}`;
+  } else if (change.change_type === "back_in_stock" && restockCount !== undefined && restockCount > 0) {
+    eventId = `evt_p${productId}_restock_${restockCount}`;
+  } else {
+    const snapPart = snapshotId !== null && snapshotId !== undefined ? `_snap_${snapshotId}` : "";
+    eventId = `evt_p${productId}${snapPart}_${change.change_type}`;
+  }
 
   return {
     event_id: eventId,
@@ -88,3 +96,4 @@ export function createNotificationEvent(
     details: change.details || {},
   };
 }
+

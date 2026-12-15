@@ -5,7 +5,7 @@ This directory contains the complete production Cloudflare architecture for the 
 ## Architecture
 
 - **Cloudflare Worker**: TypeScript engine (`src/index.ts`) handling cron triggers and API endpoints.
-- **Cloudflare Cron Trigger**: `*/2 * * * *` (2-minute interval) replacing APScheduler.
+- **Cloudflare Cron Trigger**: `*/5 * * * *` (5-minute interval) replacing APScheduler.
 - **Cloudflare D1 Database**: Native SQLite database (`migrations/0001_initial.sql`) storing catalog products, snapshots, change events, and notification logs.
 - **Cloudflare Workers Static Assets**: Serves the React 19 + Vite frontend SPA from `../frontend/dist`.
 - **Resend**: Transactional HTML email alerts.

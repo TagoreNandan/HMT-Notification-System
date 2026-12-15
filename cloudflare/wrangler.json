@@ -3,19 +3,23 @@
   "name": "hmt-watch-monitor",
   "main": "src/index.ts",
   "compatibility_date": "2026-09-27",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "assets": {
     "directory": "../frontend/dist",
     "binding": "ASSETS"
   },
   "triggers": {
-    "crons": ["*/2 * * * *"]
+    "crons": [
+      "*/5 * * * *"
+    ]
   },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "hmt-db",
-      "database_id": "hmt-db"
+      "database_id": "4b1bfc9f-f7ba-4280-8856-129f3147731c"
     }
   ]
 }
